@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>IG 5-Follow Key System</title>
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+  <body>
+    <div class="container">
+      <header class="header">
+        <div>
+          <div class="eyebrow">Instagram Follow-Gate Key System</div>
+          <h1>5-Account Follow Key Generator</h1>
+          <p class="subtitle">
+            Follow <strong id="headerTarget">@...</strong> from
+            <strong id="headerCount">5</strong> Instagram accounts to unlock your key.
+            If any account unfollows, the key automatically stops working.
+          </p>
+        </div>
+        <div class="mode-pill" id="modePill">Mode: ...</div>
+      </header>
+
+      <nav class="tabs" role="tablist">
+        <button class="tab-btn active" data-tab="claim" type="button">Get Key</button>
+        <button class="tab-btn" data-tab="verify" type="button">Verify Key &amp; API</button>
+        <button class="tab-btn" data-tab="admin" type="button">Admin Panel</button>
+      </nav>
+
+      <div id="toast" class="toast hidden" role="status"></div>
+
+      <!-- TAB 1: GET KEY -->
+      <section id="tab-claim" class="tab-panel active">
+        <div class="card" id="stepEnterCard">
+          <div class="card-header">
+            <div>
+              <h2>Step 1: Enter Your <span class="req-count">5</span> Instagram Usernames</h2>
+              <p class="muted">
+                Enter the exact usernames of the <span class="req-count">5</span> Instagram accounts you will use to follow
+                <a id="targetProfileLink" href="#" target="_blank" rel="noopener noreferrer">@...</a>.
+              </p>
+            </div>
+            <button id="fillDemoBtn" class="btn btn-ghost hidden" type="button">
+              Fill Demo Usernames
+            </button>
+          </div>
+
+          <form id="claimForm" class="form-grid">
+            <div id="usernameInputs" class="username-grid"></div>
+            <div class="actions-row">
+              <button class="btn btn-primary" type="submit">Continue to Verification</button>
+              <button id="resetClaimBtn" class="btn btn-ghost hidden" type="button">
+                Start New Claim
+              </button>
+            </div>
+          </form>
+        </div>
+
+        <div class="card hidden" id="stepVerifyCard">
+          <div class="card-header">
+            <div>
+              <h2>Step 2: Follow &amp; Verify Accounts</h2>
+              <p class="muted">
+                Make sure all <span class="req-count">5</span> accounts below are following
+                <strong id="verifyTargetName">@...</strong>, then click
+                <strong>Verify Follows &amp; Generate Key</strong>.
+              </p>
+            </div>
+            <span id="claimStatusBadge" class="badge badge-pending">PENDING</span>
+          </div>
+
+          <div id="mockHintBanner" class="banner banner-info hidden">
+            <div>
+              <strong>Mock Simulator Mode Active:</strong> Use the Follow / Unfollow buttons below
+              to test how the system behaves when all 5 follow and when 1 account unfollows.
+            </div>
+            <button id="simulateAllBtn" class="btn btn-secondary btn-sm" type="button">
+              Simulate All Follow
+            </button>
+          </div>
+
+          <div id="accountChecklist" class="checklist"></div>
+
+          <div class="actions-row">
+            <button id="verifyClaimBtn" class="btn btn-primary" type="button">
+              Verify Follows &amp; Generate Key
+            </button>
+            <span id="claimCodeLabel" class="muted mono"></span>
+          </div>
+        </div>
+
+        <div class="card hidden" id="stepKeyCard">
+          <div class="card-header">
+            <div>
+              <h2>Step 3: Your Generated Key</h2>
+              <p class="muted" id="keyCardDesc">
+                Keep all <span class="req-count">5</span> accounts following
+                <strong id="keyTargetName">@...</strong> or this key will stop working.
+              </p>
+            </div>
+            <span id="keyStatusBadge" class="badge badge-active">ACTIVE</span>
+          </div>
+
+          <div class="key-box">
+            <code id="generatedKeyValue" class="key-code">IGK-...</code>
+            <button id="copyKeyBtn" class="btn btn-secondary" type="button">Copy Key</button>
+          </div>
+
+          <div id="keyRevokedBanner" class="banner banner-danger hidden"></div>
+
+          <div class="actions-row">
+            <button id="liveCheckKeyBtn" class="btn btn-ghost" type="button">
+              Test Key Live (/api/keys/verify)
+            </button>
+          </div>
+          <pre id="liveCheckResult" class="code-block hidden"></pre>
+        </div>
+      </section>
+
+      <!-- TAB 2: VERIFY KEY & API -->
+      <section id="tab-verify" class="tab-panel">
+        <div class="card">
+          <h2>Verify a Key</h2>
+          <p class="muted">
+            Checks whether a key is active. In automated modes, this also re-verifies that all 5
+            accounts still follow and immediately revokes the key if any unfollowed.
+          </p>
+          <form id="verifyKeyForm" class="inline-form">
+            <input
+              id="verifyKeyInput"
+              type="text"
+              placeholder="IGK-XXXX-XXXX-XXXX-XXXX"
+              required
+            />
+            <button class="btn btn-primary" type="submit">Check Key</button>
+          </form>
+          <pre id="verifyKeyOutput" class="code-block hidden"></pre>
+        </div>
+
+        <div class="card">
+          <h2>Integration API Snippets</h2>
+          <p class="muted">
+            Use <code>POST /api/keys/verify</code> from your app, script, or tool to check if a user's key is still active.
+          </p>
+          <div class="snippet-block">
+            <div class="snippet-title">cURL</div>
+            <pre class="code-block" id="curlSnippet"></pre>
+          </div>
+          <div class="snippet-block">
+            <div class="snippet-title">Node.js (fetch)</div>
+            <pre class="code-block" id="nodeSnippet"></pre>
+          </div>
+          <div class="snippet-block">
+            <div class="snippet-title">Python (requests)</div>
+            <pre class="code-block" id="pythonSnippet"></pre>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 3: ADMIN PANEL -->
+      <section id="tab-admin" class="tab-panel">
+        <div class="card" id="adminLoginCard">
+          <h2>Admin Login</h2>
+          <p class="muted">
+            Enter your <code>ADMIN_TOKEN</code> (printed in the server terminal on startup).
+          </p>
+          <form id="adminLoginForm" class="inline-form">
+            <input
+              id="adminTokenInput"
+              type="password"
+              placeholder="adm_..."
+              required
+            />
+            <button class="btn btn-primary" type="submit">Unlock Admin</button>
+          </form>
+        </div>
+
+        <div id="adminDashboard" class="hidden">
+          <div class="card">
+            <div class="card-header">
+              <h2>System Settings</h2>
+              <div class="actions-row">
+                <button id="runSweepBtn" class="btn btn-secondary btn-sm" type="button">
+                  Run Unfollow Sweep Now
+                </button>
+                <button id="adminRefreshBtn" class="btn btn-ghost btn-sm" type="button">
+                  Refresh
+                </button>
+                <button id="adminLogoutBtn" class="btn btn-ghost btn-sm" type="button">
+                  Lock
+                </button>
+              </div>
+            </div>
+
+            <form id="adminSettingsForm" class="settings-grid">
+              <label>
+                Target IG Username
+                <input id="setTargetIg" type="text" required />
+              </label>
+              <label>
+                Required Follow Accounts
+                <input id="setReqCount" type="number" min="1" max="20" required />
+              </label>
+              <label>
+                Verifier Mode
+                <select id="setVerifierMode">
+                  <option value="mock">mock (built-in simulator)</option>
+                  <option value="manual">manual (admin approves/revokes)</option>
+                  <option value="instagrapi">instagrapi (Python IG session)</option>
+                  <option value="http">http (external webhook verifier)</option>
+                </select>
+              </label>
+              <label>
+                Background Sweep Interval (sec, 0=off)
+                <input id="setCheckInterval" type="number" min="0" max="86400" required />
+              </label>
+              <label>
+                Live Re-Verify TTL on /verify (sec)
+                <input id="setReverifyTtl" type="number" min="0" max="86400" required />
+              </label>
+              <label class="checkbox-label">
+                <input id="setAllowReactivate" type="checkbox" />
+                Allow key reactivation if re-followed
+              </label>
+              <div class="settings-actions">
+                <button class="btn btn-primary" type="submit">Save Settings</button>
+              </div>
+            </form>
+          </div>
+
+          <div class="card">
+            <h2>Claims &amp; Issued Keys</h2>
+            <div id="adminClaimsList" class="admin-claims"></div>
+          </div>
+
+          <div class="card">
+            <h2>Recent Audit Logs</h2>
+            <div id="adminLogsList" class="audit-logs"></div>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <script src="/app.js" type="module"></script>
+  </body>
+</html>

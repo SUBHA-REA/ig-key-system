@@ -1,0 +1,14 @@
+{
+  "name": "ig-key-system",
+  "version": "1.0.0",
+  "description": "Instagram 5-follow gate key generator and verification API with automatic unfollow revocation",
+  "type": "module",
+  "scripts": {
+    "start": "node --env-file-if-exists=.env src/server.ts",
+    "dev": "node --watch --env-file-if-exists=.env src/server.ts",
+    "test": "node --test tests/key-system.test.ts"
+  },
+  "engines": {
+    "node": ">=24.0.0"
+  }
+}
