@@ -1,24 +1,24 @@
 services:
   - type: web
     name: ig-key-system
-    runtime: node
+    runtime: docker
     plan: free
-    buildCommand: node -v
-    startCommand: npm start
     envVars:
-      - key: NODE_VERSION
-        value: "24.13.0"
       - key: TARGET_IG_USERNAME
         value: devl14oper
       - key: REQUIRED_ACCOUNTS
         value: "5"
       - key: VERIFIER_MODE
-        value: manual
+        value: instagrapi
       - key: REVERIFY_TTL_SECONDS
-        value: "0"
+        value: "300"
       - key: CHECK_INTERVAL_SECONDS
-        value: "60"
+        value: "300"
       - key: ALLOW_REACTIVATE
         value: "false"
+      - key: IG_SESSION_JSON
+        sync: false
+      - key: IG_SESSIONID
+        sync: false
       - key: ADMIN_TOKEN
         generateValue: true

@@ -1,9 +1,14 @@
 #!/usr/bin/env python3
 """Optional Instagram follower checker using instagrapi.
 
+Supports three ways to authenticate (checked in order):
+  1. IG_SESSION_JSON env var (JSON string from cl.dump_settings())
+  2. IG_SESSIONID env var (Instagram 'sessionid' cookie string)
+  3. sessionFile path passed in stdin payload / IG_SESSION_FILE
+
 Reads JSON from stdin:
   {
-    "targetUsername": "your_account",
+    "targetUsername": "devl14oper",
     "followerUsernames": ["acc1", "acc2", "acc3", "acc4", "acc5"],
     "sessionFile": "./verifier/ig_session.json"
   }
@@ -17,6 +22,7 @@ or on setup/auth error:
 import json
 import os
 import sys
+import time
 
 
 def main() -> int:
@@ -53,40 +59,52 @@ def main() -> int:
         )
         return 0
 
-    if not session_file or not os.path.exists(session_file):
-        print(
-            json.dumps(
-                {
-                    "error": (
-                        f"Instagram session file not found at '{session_file}'. "
-                        "Generate a session file first (see README.md)."
-                    )
-                }
-            )
-        )
-        return 0
+    session_json = os.environ.get("IG_SESSION_JSON", "").strip()
+    session_id = os.environ.get("IG_SESSIONID", "").strip()
 
     try:
         cl = Client()
-        cl.load_settings(session_file)
+        cl.delay_range = [1, 2]
 
-        # Verify session is valid
-        logged_in_uid = cl.user_id
-        if not logged_in_uid:
-            print(json.dumps({"error": "Loaded IG session has no active user_id"}))
+        if session_json:
+            settings_dict = json.loads(session_json)
+            cl.set_settings(settings_dict)
+            if not cl.user_id:
+                print(json.dumps({"error": "IG_SESSION_JSON is missing an active user_id"}))
+                return 0
+        elif session_id:
+            cl.login_by_sessionid(session_id)
+        elif session_file and os.path.exists(session_file):
+            cl.load_settings(session_file)
+            if not cl.user_id:
+                print(json.dumps({"error": "Loaded IG session file has no active user_id"}))
+                return 0
+        else:
+            print(
+                json.dumps(
+                    {
+                        "error": (
+                            "Instagram session not configured. Set IG_SESSION_JSON or "
+                            "IG_SESSIONID environment variable (or provide IG_SESSION_FILE)."
+                        )
+                    }
+                )
+            )
             return 0
 
-        target_id = cl.user_id_from_username(target_username)
+        target_id = str(cl.user_id_from_username(target_username))
 
-        # Fetch followers of target account (returns dict[user_id_str, UserShort])
-        followers = cl.user_followers(target_id, amount=0)
-        follower_set = {
-            str(user.username).strip().lower()
-            for user in followers.values()
-            if getattr(user, "username", None)
-        }
+        results = {}
+        for idx, uname in enumerate(follower_usernames):
+            if idx > 0:
+                time.sleep(0.4)
+            matches = cl.search_followers(user_id=target_id, query=uname)
+            found = any(
+                str(getattr(user, "username", "")).strip().lower() == uname
+                for user in matches
+            )
+            results[uname] = found
 
-        results = {uname: (uname in follower_set) for uname in follower_usernames}
         print(json.dumps({"results": results}))
         return 0
     except Exception as exc:
